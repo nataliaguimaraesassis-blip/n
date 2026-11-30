@@ -1,0 +1,401 @@
+Aqui está um jogo completo em HTML e CSS (com um toque mínimo de JavaScript apenas para verificar as respostas e avançar de fase, já que HTML e CSS puros não calculam pontuação ou mudam de pergunta dinamicamente sem hacks muito complexos).
+O tema mistura os integrantes do ZEROBASEONE (ZB1) enfrentando desafios escolares de diferentes componentes curriculares (Matemática, História, Ciências, Geografia e Língua Portuguesa).
+
+Como usar:
+
+1. Copie o código abaixo.
+2. Cole em um arquivo de texto no seu computador (como o Bloco de Notas).
+3. Salve o arquivo com o nome jogo-zb1.html (lembre-se de mudar o tipo para "Todos os arquivos").
+4. Dê um duplo clique no arquivo para abrir no seu navegador (Chrome, Edge, etc.).
+html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZB1: Desafio Escolar - Quiz</title>
+    <style>
+        /* Estilos Gerais e Paleta ZB1 (Azul, Branco e Roxo Suave) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cabeçalho */
+        .header {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Barra de Progresso e Pontos */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f4f8;
+            padding: 12px 25px;
+            font-weight: bold;
+            color: #1e3c72;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        /* Área da Pergunta */
+        .quiz-body {
+            padding: 30px;
+        }
+
+        .subject-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .problem-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #1f2937;
+            background: #f8fafc;
+            padding: 15px;
+            border-left: 4px solid #0072ff;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Botões de Opção */
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #0072ff;
+            background: #eff6ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* Feedback e Botão Próximo */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, #0072ff, #00c6ff);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .next-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Tela Final */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .result-screen h2 {
+            font-size: 2rem;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0072ff;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            padding: 15px 30px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <h1>🌹 ZB1: Missão Conhecimento 🌹</h1>
+        <p>Ajude o ZEROBASEONE a resolver os desafios escolares!</p>
+    </div>
+
+    <div class="status-bar" id="status-bar">
+        <span id="question-counter">Desafio 1 de 5</span>
+        <span id="score-display">Pontos: 0</span>
+    </div>
+
+    <div class="quiz-body" id="quiz-body">
+        <span class="subject-badge" id="subject">Matemática</span>
+        <div class="problem-text" id="question-text">Carregando desafio...</div>
+        <div class="options-grid" id="options-container"></div>
+        <div class="feedback-box" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próximo Desafio ➔</button>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+        <h2>🎉 Missão Concluída, ZEROSE! 🎉</h2>
+        <p id="result-message">Você ajudou o ZB1 a mandar bem nos estudos!</p>
+        <div class="final-score" id="final-score">0 / 5</div>
+        <button class="restart-btn" onclick="restartGame()">Jogar Novamente</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            subject: "Matemática",
+            question: "Sung Hanbin está organizando a coreografia de 'In Bloom'. O palco tem formato retangular medindo 12 metros de largura por 8 metros de comprimento. Qual é a área total disponível para os 9 integrantes dançarem?",
+            options: [
+                "20 metros quadrados",
+                "40 metros quadrados",
+                "96 metros quadrados",
+                "108 metros quadrados"
+            ],
+            correct: 2,
+            explanation: "A área de um retângulo é calculada multiplicando a largura pelo comprimento (12m × 8m = 96m²)."
+        },
+        {
+            subject: "Ciências (Biologia)",
+            question: "Durante os ensaios intensos, Zhang Hao sente seus músculos trabalharem rápido e começa a suar bastante. Qual é a principal função biológica do suor no corpo humano durante a atividade física?",
+            options: [
+                "Eliminar excesso de açúcar no sangue",
+                "Regular a temperatura corporal através da evaporação",
+                "Aumentar a força muscular instantaneamente",
+                "Produzir oxigênio para os pulmões"
+            ],
+            correct: 1,
+            explanation: "O suor evapora na pele, retirando calor do corpo e mantendo a temperatura interna estável (termorregulação)."
+        },
+        {
+            subject: "Geografia",
+            question: "O ZB1 vai fazer uma turnê mundial saindo de Seul (Coreia do Sul) em direção a Londres (Reino Unido). Ao viajar para o oeste cruzando vários fusos horários, o que acontece com o horário local em relação a Seul?",
+            options: [
+                "As horas ficam adiantadas em relação à Coreia",
+                "O fuso horário permanece exatamente o mesmo",
+                "As horas ficam atrasadas em relação à Coreia",
+                "O relógio muda apenas se cruzarem a Linha do Equador"
+            ],
+            correct: 2,
+            explanation: "A Terra gira de oeste para leste. Portanto, locais a oeste (como Londres em relação a Seul) têm horários atrasados."
+        },
+        {
+            subject: "Língua Portuguesa",
+            question: "Matthew escreveu um bilhete para os fãs: 'Nós preparamos uma surpresa incrível para vocês hoje!' Na frase, qual é a classe gramatical da palavra 'incrível'?",
+            options: [
+                "Substantivo",
+                "Verbo",
+                "Advérbio",
+                "Adjetivo"
+            ],
+            correct: 3,
+            explanation: "'Incrível' é um adjetivo porque dá uma característica ou qualidade ao substantivo 'surpresa'."
+        },
+        {
+            subject: "História",
+            question: "Ricky adora arte e cultura clássica europeia. Durante um passeio na Itália, ele visitou obras de Leonardo da Vinci e Michelangelo. A qual movimento histórico e cultural esses artistas pertencem?",
+            options: [
+                "Renascimento",
+                "Revolução Industrial",
+                "Idade Média Feudal",
+                "Iluminismo"
+            ],
+            correct: 0,
+            explanation: "Leonardo da Vinci e Michelangelo foram grandes nomes do Renascimento, movimento cultural surgido na Itália entre os séculos XIV e XVI."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const subjectEl = document.getElementById("subject");
+    const questionEl = document.getElementById("question-text");
+    const optionsEl = document.getElementById("options-container");
+    const feedbackEl = document.getElementById("feedback");
+Use o código com cuidado.
+const nextBtn = document.getElementById("next-btn");
+const counterEl = document.getElementById("question-counter");
+const scoreEl = document.getElementById("score-display");
+function loadQuestion() {
+const current = quizData[currentQuestion];
+subjectEl.textContent = current.subject;
+questionEl.textContent = current.question;
+counterEl.textContent = Desafio ${currentQuestion + 1} de ${quizData.length};
+optionsEl.innerHTML = "";
+feedbackEl.style.display = "none";
+nextBtn.style.display = "none";
+current.options.forEach((option, index) => {
+const button = document.createElement("button");
+button.classList.add("option-btn");
+button.textContent = option;
+button.onclick = () => checkAnswer(index, button);
+optionsEl.appendChild(button);
+});
+}
+function checkAnswer(selectedIndex, selectedButton) {
+const current = quizData[currentQuestion];
+const allButtons = optionsEl.querySelectorAll(".option-btn");
+allButtons.forEach(btn => btn.disabled = true);
+if (selectedIndex === current.correct) {
+selectedButton.classList.add("correct");
+score++;
+scoreEl.textContent = Pontos: ${score};
+feedbackEl.style.background = "#dcfce7";
+feedbackEl.style.color = "#15803d";
+feedbackEl.innerHTML = <strong>✨ Acertou!</strong> ${current.explanation};
+} else {
+selectedButton.classList.add("wrong");
+allButtons[current.correct].classList.add("correct");
+feedbackEl.style.background = "#fee2e2";
+feedbackEl.style.color = "#b91c1c";
+feedbackEl.innerHTML = <strong>❌ Quase lá!</strong> ${current.explanation};
+}
+feedbackEl.style.display = "block";
+nextBtn.style.display = "block";
+}
+function nextQuestion() {
+currentQuestion++;
+if (currentQuestion < quizData.length) {
+loadQuestion();
+} else {
+showResults();
+}
+}
+function showResults() {
+document.getElementById("quiz-body").style.display = "none";
+document.getElementById("status-bar").style.display = "none";
+const resultScreen = document.getElementById("result-screen");
+resultScreen.style.display = "block";
+document.getElementById("final-score").textContent = ${score} / ${quizData.length};
+const msg = document.getElementById("result-message");
+if (score === quizData.length) {
+msg.textContent = "Perfeito! Você gabaritou e já pode debutar como gênio do ZB1!";
+} else if (score >= 3) {
+msg.textContent = "Mandou muito bem! Os integrantes do ZB1 estão orgulhosos!";
+} else {
+msg.textContent = "Bom esforço! Que tal revisar as matérias e tentar de novo?";
+}
+}
+function restartGame() {
+currentQuestion = 0;
+score = 0;
+scoreEl.textContent = "Pontos: 0";
+document.getElementById("quiz-body").style.display = "block";
+document.getElementById("status-bar").style.display = "flex";
+document.getElementById("result-screen").style.display = "none";
+loadQuestion();
+}
+loadQuestion();
+
+### O que está incluído no código:
+* **Visual Temático:** Cores inspiradas na identidade visual do ZB1 (tons de azul e violeta) com animações suaves em CSS.
+* **5 Componentes Curriculares:** Problemas contextualizados com os membros (Hanbin, Zhang Hao, Matthew, Ricky) cobrindo **Matemática, Ciências, Geografia, Língua Portuguesa e História**.
+* **Feedback Educativo:** Ao responder, o jogo mostra se você acertou ou errou e exibe uma breve explicação do conceito escolar.
+
+<FollowUp>
+Se quiser personalizar ainda mais o jogo, me diga:
+* Qual **ano/série escolar** (ex: 6º ano, Ensino Médio) para ajustar a dificuldade
+* Quais **matérias específicas** você quer focar
+* Se deseja incluir **outros integrantes** específicos nas perguntas
+
+Posso gerar uma nova versão adaptada ao que você precisa.
+</FollowUp>
